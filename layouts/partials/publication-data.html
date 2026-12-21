@@ -1,0 +1,27 @@
+{{/* Parse the resume's BibTeX subset: braced, quoted or bare field values.
+     Allow nested braces for protected capitalization and LaTeX accents. */}}
+{{- $papers := slice -}}
+{{- $bib := resources.Get "pub.bib" -}}
+{{- $fieldRE := `(?i)([a-z][a-z0-9_-]*)\s*=\s*(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|"[^"]*"|[^,}\s]+)` -}}
+{{- range split (replaceRE `(?m)^\s*@(\w+)\s*\{` "|||$1{" $bib.Content) "|||" -}}
+  {{- with findRESubmatch `(?s)^(\w+)\{\s*([^,]+),(.+)` . -}}
+    {{- $entry := index . 0 -}}
+    {{- $raw := printf "@%s" (strings.TrimSpace (index $entry 0)) -}}
+    {{- $paper := dict "key" (strings.TrimSpace (index $entry 2)) -}}
+    {{- range findRESubmatch $fieldRE (index $entry 3) -}}
+      {{- if eq (lower (index . 1)) "author" -}}
+        {{/* Keep the original LaTeX, but omit CV-only author markers from citations. */}}
+        {{- $authors := index . 0 -}}
+        {{- $raw = replace $raw $authors (replaceRE `\s+(?:[*∗✉]|\{[*∗✉]\}),` "," $authors) -}}
+      {{- end -}}
+      {{- $value := index . 2 | replaceRE `^\{|\}$|^"|"$` "" | replaceRE `\s+` " " | strings.TrimSpace -}}
+      {{- $value = replace $value `{\'e}` "é" | replaceRE `[{}]` "" -}}
+      {{- $paper = merge $paper (dict (lower (index . 1)) $value) -}}
+    {{- end -}}
+    {{- if not (and $paper.author $paper.title $paper.year) -}}
+      {{- errorf "Missing author, title or year in pub.bib entry %q" $paper.key -}}
+    {{- end -}}
+    {{- $papers = $papers | append (merge $paper (dict "bibtex" $raw)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $papers -}}
