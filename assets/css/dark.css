@@ -59,11 +59,13 @@ h6::before { color: var(--color-primary-dark, #50fa7b); }
 }
 
 /* Links */
-a {
+a, .pub-copy {
   border-block-end: 3px solid var(--color-primary-dark, #50fa7b);
   color: inherit;
 }
 
+.pub-copy:hover,
+.pub-copy:focus,
 a:hover,
 a:focus {
   background-color: var(--color-primary-dark, #50fa7b);

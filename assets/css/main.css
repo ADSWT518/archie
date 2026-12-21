@@ -130,7 +130,14 @@ blockquote {
 }
 
 /* Links */
-a {
+.pub-copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  min-width: 11ch;
+}
+a, .pub-copy {
   /* Fallback for older browsers */
   border-bottom: 3px solid var(--color-primary, #dc143c);
   /* Modern logical properties */
@@ -140,6 +147,8 @@ a {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+.pub-copy:hover,
+.pub-copy:focus,
 a:hover,
 a:focus {
   background-color: var(--color-primary-hover, #b91c3c);
@@ -912,3 +921,21 @@ kbd {
     align-items: flex-start;
   }
 }
+
+/* Publications use Archie's heading markers and link colors. */
+html:has(.publications) { scrollbar-gutter: stable; }
+.pub h2 { margin: 1.6em 0 .6em; }
+.pub p { margin: .3rem 0; }
+.pub-authors span { display: inline-block; }
+.pub sup { line-height: 0; }
+.pub-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-top: .75rem;
+}
+.pub-copy, .pub-links summary { cursor: pointer; }
+.pub-bibtex { box-sizing: border-box; width: 100%; margin-top: .75rem; }
+.pub-links details { display: contents; }
+.pub-links details::details-content { flex-basis: 100%; }
+.pub-links details:not([open])::details-content { display: none; }

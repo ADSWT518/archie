@@ -1,0 +1,55 @@
+{{- $papers := partial "publication-data.html" . -}}
+{{- with .Params -}}
+  {{- $selected := slice -}}
+  {{- range . -}}
+    {{- $matches := where $papers "key" . -}}
+    {{- if ne (len $matches) 1 -}}
+      {{- errorf "Expected exactly one pub.bib entry for %q" . -}}
+    {{- else -}}
+      {{- $selected = $selected | append (index $matches 0) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $papers = $selected -}}
+{{- end -}}
+<div class="publications">
+  <p><sup>*</sup> Equal contribution. &nbsp; &nbsp; <sup>✉</sup> Corresponding author.</p>
+  {{ range $papers }}
+    {{ $extra := index ($.Page.Params.publications | default dict) (lower .key) }}
+    <article class="pub">
+      <h2>{{ .title }}</h2>
+      <p class="pub-authors">
+        {{- range $i, $author := split .author " and " -}}
+          {{- if $i }}, {{ end -}}
+          {{- $name := replaceRE `\s*[*∗✉]` "" $author | replaceRE `^([^,]+),\s*(.+)$` "$2 $1" -}}
+          <span>{{ if eq $name site.Params.publicationAuthor }}<strong>{{ $name }}</strong>{{ else }}{{ $name }}{{ end -}}
+          {{- if in $author "*" }}<sup>*</sup>{{ end -}}
+          {{- if in $author "✉" }}<sup>✉</sup>{{ end }}</span>
+        {{- end -}}
+      </p>
+      <p><strong>{{ with $extra.venue }}{{ . }} {{ end }}{{ .year }}</strong> · <em>
+        {{ if .journal }}
+          {{ .journal }}{{ with .volume }} {{ . }}{{ end }}{{ with .number }}, {{ . }}{{ end }}{{ with .articleno }}, Article {{ . }}{{ end }}
+        {{ else }}
+          {{ .booktitle }}{{ with .pages }}, pp. {{ replace . "--" "–" }}{{ end }}
+        {{ end }}
+      </em></p>
+      <div class="pub-links">
+        {{ with .doi }}
+          <a href="https://doi.org/{{ . }}">DOI</a>
+        {{ else with .url }}
+          <a href="{{ . }}">URL</a>
+        {{ end }}
+        {{ range $extra.links }}<a href="{{ .url | relURL }}">{{ .label }}</a>{{ end }}
+        <button type="button" class="pub-copy" aria-live="polite">Copy BibTeX</button>
+        {{ with .abstract }}
+          <details>
+            <summary>Abstract</summary>
+            <p>{{ . }}</p>
+          </details>
+        {{ end }}
+      </div>
+      <textarea class="pub-bibtex" aria-label="BibTeX for {{ .title }}" readonly hidden rows="8">{{ .bibtex }}</textarea>
+    </article>
+  {{ end }}
+</div>
+<script type="module" src="{{ relURL "js/publications.js" }}"></script>
