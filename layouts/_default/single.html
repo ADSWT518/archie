@@ -4,7 +4,17 @@
 		<div class="title">
 			<h1 class="title">{{ .Title }}</h1>
 			{{ template "partials/pagedescription.html" . }}
-			<div class="meta">{{ if .Date }}Posted on {{ dateFormat ":date_medium" .Date }}{{ end }}{{ if .Draft }} <span class="draft-label">DRAFT</span> {{ end }}</div>
+			{{ $posted := .PublishDate }}
+			{{ $updated := .Lastmod }}
+			{{ if or $posted $updated .Draft }}
+				<div class="meta">
+					{{- with $posted }}Posted on {{ dateFormat ":date_medium" . }}{{ end -}}
+					{{- if and $updated (ne ($updated.Format "2006-01-02") ($posted.Format "2006-01-02")) -}}
+						{{ if $posted }}, last{{ else }}Last{{ end }} updated on {{ dateFormat ":date_medium" $updated }}
+					{{- end }}
+					{{ if .Draft }}<span class="draft-label">DRAFT</span>{{ end }}
+				</div>
+			{{ end }}
 		</div>
 		{{ if isset .Params "tldr" }}
 		<div class="tldr">
