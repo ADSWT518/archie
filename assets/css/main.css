@@ -156,12 +156,13 @@ a:hover,
 a:focus {
   background-color: var(--color-primary-hover, #b91c3c);
   color: #ffffff;
-  outline: 2px solid var(--color-primary, #dc143c);
-  outline-offset: 2px;
 }
 
-a:focus {
-  outline-style: solid;
+a:focus-visible,
+.pub-copy:focus-visible,
+.nav-toggle:focus-visible {
+  outline: 2px solid var(--color-primary, #dc143c);
+  outline-offset: 2px;
 }
 
 /* Lists */
@@ -435,8 +436,6 @@ footer {
 .soc:hover,
 .soc:focus {
   color: #ffffff;
-  outline: 2px solid var(--color-primary, #dc143c);
-  outline-offset: 2px;
 }
 
 .border {
@@ -768,12 +767,6 @@ nav {
 .nav-toggle:focus {
   background-color: var(--color-primary, #dc143c);
   color: #ffffff;
-  outline: 2px solid var(--color-primary, #dc143c);
-  outline-offset: 2px;
-}
-
-.nav-toggle:focus {
-  outline-style: solid;
 }
 
 /* Search */
