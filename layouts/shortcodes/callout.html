@@ -2,16 +2,16 @@
 <div class='callout callout-{{ $type }}' style='{{ if eq $type "custom" }}{{ .Get "style" | safeCSS }}{{ end }}'>
   <div class="callout-inner">
     {{ if eq $type "alert" }}
-    🚨 <u>Alert</u>
+    🚨 <strong>Alert</strong>
     <br />
     {{ else if eq $type "custom" }}
-    {{ .Get "emoji" }} <u>{{ .Get "title" }}</u>
+    {{ .Get "emoji" }} <strong>{{ .Get "title" }}</strong>
     <br />
     {{ else if eq $type "tip" }}
-    🔎 <u>Tip</u>
+    🔎 <strong>Tip</strong>
     <br />
     {{ else if eq $type "warning" }}
-    ⚠️  <u>Warning</u>
+    ⚠️  <strong>Warning</strong>
     <br />
     {{ else }}
     💡
